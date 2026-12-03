@@ -1,6 +1,6 @@
 CLASS_MAP= {
     "top" : ["Tshirts","Shirts","Tops"],
-    "outerwear" : ["Jackets","Rain Jacket","Nehru Jacketsß","Waistcoat","Sweatshirts","Sweaters"],
+    "outerwear" : ["Jackets","Rain Jacket","Nehru Jackets","Waistcoat","Sweatshirts","Sweaters"],
     "bottom" : ["Jeans","Trousers","Shorts"],
     "shoes" : ["Casual Shoes","Sports Shoes","Formal Shoes","Heels","Flats","Sandals","Flip Flops"],
     "watch" : ["Watches"],
