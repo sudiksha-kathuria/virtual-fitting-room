@@ -105,10 +105,10 @@ New folders and files are added when each phase starts.
 - [x] Training loop, loss, accuracy, overfitting
 
 ### Phase 1: Category and view classifiers
-- [ ] Collect and clean a wearables dataset
-- [ ] Fine-tune a pretrained model (transfer learning)
-- [ ] Evaluate with a confusion matrix
-- [ ] Save the model
+- [x] Collect and clean a wearables dataset
+- [x] Fine-tune a pretrained model (transfer learning)
+- [x] Evaluate with a confusion matrix
+- [x] Save the model
 - [ ] View classifier (front, back, left, right) using transfer learning
 
 ### Phase 2: Garment cutout
