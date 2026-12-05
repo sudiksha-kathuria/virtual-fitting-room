@@ -5,7 +5,7 @@ from classifier.data import make_loaders
 from classifier.model import build_model
 
 SAVE_PATH = "/kaggle/working/category_classifier.pt"
-EPOCHS = 5
+EPOCHS = 15
 
 
 def accuracy(model, loader, device):

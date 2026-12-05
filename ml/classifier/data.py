@@ -1,6 +1,6 @@
 import os
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageOps
 from sklearn.model_selection import train_test_split
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
@@ -36,7 +36,9 @@ class ClothesDataset(Dataset):
         return len(self.paths)
 
     def __getitem__(self, i):
-        image = Image.open(self.paths[i]).convert("RGB")
+        image = ImageOps.exif_transpose(Image.open(self.paths[i])).convert("RGBA")
+        white = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(white, image).convert("RGB")
         return self.transform(image), self.labels[i]
 
 
