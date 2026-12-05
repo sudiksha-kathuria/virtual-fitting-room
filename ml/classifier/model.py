@@ -5,6 +5,6 @@ from classifier.classes import CLASSES
 
 
 def build_model():
-    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-    model.fc = nn.Linear(512, len(CLASSES))
+    model = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
+    model.fc = nn.Linear(2048, len(CLASSES))
     return model

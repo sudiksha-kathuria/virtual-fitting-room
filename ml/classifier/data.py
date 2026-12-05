@@ -13,14 +13,17 @@ CLASS_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
 normalize = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 
 train_tf = transforms.Compose([
-    transforms.Resize((224, 224)),
+    transforms.RandomResizedCrop(224),
     transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(15),
     transforms.ColorJitter(brightness=0.2, contrast=0.2),
+    transforms.RandomGrayscale(p=0.1),
     transforms.ToTensor(),
     normalize,
 ])
 eval_tf = transforms.Compose([
-    transforms.Resize((224, 224)),
+    transforms.Resize(256),
+    transforms.CenterCrop(224),
     transforms.ToTensor(),
     normalize,
 ])
@@ -48,7 +51,7 @@ def make_splits(folder=DATA_FOLDER):
     article_to_class = {a: c for c, items in CLASS_MAP.items() for a in items}
     df["label"] = df["articleType"].map(article_to_class)
     df = df.dropna(subset=["label"])
-    df = df.sample(frac=1, random_state=42).groupby("label").head(1000)
+    df = df.sample(frac=1, random_state=42).groupby("label").head(2000)
 
     df["path"] = folder + "/images/" + df["id"].astype(str) + ".jpg"
     df = df[df["path"].apply(os.path.exists)]

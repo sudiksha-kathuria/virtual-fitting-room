@@ -27,8 +27,10 @@ def main():
     train_loader, val_loader, _ = make_loaders()
     model = build_model().to(device)
     loss_fn = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.fc.parameters(), lr=0.001)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
 
+    best_val_acc = 0.0
     for epoch in range(EPOCHS):
         model.train()
         for images, labels in train_loader:
@@ -37,10 +39,15 @@ def main():
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-        print("epoch", epoch, "val acc", accuracy(model, val_loader, device))
+        scheduler.step()
+        val_acc = accuracy(model, val_loader, device)
+        print("epoch", epoch, "val acc", val_acc)
+        if val_acc > best_val_acc:
+            best_val_acc = val_acc
+            torch.save(model.state_dict(), SAVE_PATH)
+            print("  -> best so far, saved")
 
-    torch.save(model.state_dict(), SAVE_PATH)
-    print("saved", SAVE_PATH)
+    print("training done, best val acc:", best_val_acc)
 
 
 if __name__ == "__main__":
