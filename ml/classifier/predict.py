@@ -15,7 +15,9 @@ def main(paths):
     model.eval()
 
     for path in paths:
-        image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+        image = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
+        white = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(white, image).convert("RGB")
         print(path, image.size)
         x = eval_tf(image).unsqueeze(0)
         with torch.no_grad():
