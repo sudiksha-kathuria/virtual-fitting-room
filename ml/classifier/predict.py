@@ -1,6 +1,6 @@
 import sys
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from classifier.classes import CLASSES
 from classifier.data import eval_tf
@@ -15,12 +15,15 @@ def main(paths):
     model.eval()
 
     for path in paths:
-        image = Image.open(path).convert("RGB")
+        image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+        print(path, image.size)
         x = eval_tf(image).unsqueeze(0)
         with torch.no_grad():
             probs = torch.softmax(model(x), dim=1)[0]
         best = probs.argmax().item()
-        print(path, "->", CLASSES[best], f"{probs[best].item():.0%}")
+        top3 = probs.topk(3)
+        guesses = ", ".join(f"{CLASSES[i]} {p:.0%}" for p, i in zip(top3.values.tolist(), top3.indices.tolist()))
+        print(path, "->", guesses)
 
 
 if __name__ == "__main__":
