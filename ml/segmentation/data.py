@@ -1,6 +1,11 @@
 import json
 import numpy as np
 from pycocotools import mask as mask_utils
+import random
+import torch
+from PIL import Image
+from torch.utils.data import Dataset
+import torchvision.transforms.functional as TF
 
 ROOT = "/kaggle/input/datasets/sudikshakathuria/fashionpedia-val"
 IMG_DIR = ROOT + "/images/images"
@@ -27,3 +32,32 @@ def garment_mask(img_info, by_image):
         if a["category_id"] < WHOLE_ITEMS:
             mask = np.maximum(mask, one_mask(a["segmentation"], h, w))
     return mask
+
+SIZE = 256
+MEAN = [0.485, 0.456, 0.406]
+STD = [0.229, 0.224, 0.225]
+
+class GarmentDataset(Dataset):
+    def __init__(self, images, by_image, train):
+        self.images = images
+        self.by_image = by_image
+        self.train = train
+
+    def __len__(self):
+        return len(self.images)
+
+    def __getitem__(self, i):
+        info = self.images[i]
+        photo = Image.open(IMG_DIR + "/" + info["file_name"]).convert("RGB")
+        mask = Image.fromarray(garment_mask(info, self.by_image) * 255)
+
+        photo = TF.resize(photo, [SIZE, SIZE])
+        mask = TF.resize(mask, [SIZE, SIZE], interpolation=TF.InterpolationMode.NEAREST)
+
+        if self.train and random.random() < 0.5:
+            photo = TF.hflip(photo)
+            mask = TF.hflip(mask)
+
+        photo = TF.normalize(TF.to_tensor(photo), MEAN, STD)
+        mask = (TF.to_tensor(mask) > 0.5).float()
+        return photo, mask
