@@ -112,9 +112,10 @@ New folders and files are added when each phase starts.
 - [ ] View classifier (front, back, left, right) using transfer learning
 
 ### Phase 2: Garment cutout
-- [ ] Learn segmentation and the U-Net design
+- [x] Learn segmentation and the U-Net design
 - [ ] Train a small U-Net
 - [ ] Evaluate with IoU and Dice score
+Trained on Fashionpedia (CC BY 4.0 annotations; images from Flickr, Unsplash, Pexels and others, each under its own license). Not redistributed.
 
 ### Phase 3: Garment keypoints
 - [ ] Learn heatmap-based keypoint detection
