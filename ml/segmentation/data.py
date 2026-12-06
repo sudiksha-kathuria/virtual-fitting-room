@@ -4,8 +4,9 @@ from pycocotools import mask as mask_utils
 import random
 import torch
 from PIL import Image
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, DataLoader
 import torchvision.transforms.functional as TF
+from sklearn.model_selection import train_test_split
 
 ROOT = "/kaggle/input/datasets/sudikshakathuria/fashionpedia-val"
 IMG_DIR = ROOT + "/images/images"
@@ -61,3 +62,13 @@ class GarmentDataset(Dataset):
         photo = TF.normalize(TF.to_tensor(photo), MEAN, STD)
         mask = (TF.to_tensor(mask) > 0.5).float()
         return photo, mask
+
+def make_loaders(batch_size=16):
+    images, by_image = load_annotations()
+    train_imgs, val_imgs = train_test_split(images, test_size=0.2, random_state=42)
+
+    train_loader = DataLoader(GarmentDataset(train_imgs, by_image, train=True),
+                              batch_size=batch_size, shuffle=True, num_workers=2)
+    val_loader = DataLoader(GarmentDataset(val_imgs, by_image, train=False),
+                            batch_size=batch_size, num_workers=2)
+    return train_loader, val_loader
